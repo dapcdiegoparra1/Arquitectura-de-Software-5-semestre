@@ -1,0 +1,101 @@
+---
+title: "ARQUITECTURA EMPRESARIAL POR CAPAS - MELCOL"
+---
+flowchart TD
+    %% MEMBRETE TÉCNICO INTEGRADO
+    subgraph Membrete ["CONTROL DE VERSIÓN Y METADATOS"]
+        direction LR
+        M1["<b>Arquitectura:</b> Capas Híbrida<br><b>Organización:</b> MELCOL<br><b>Estudiante:</b> Diego Parra (C.C. 98708273) - ID 100190651"]
+        M2["<b>Versión:</b> 1.0 (Nov 2026)<br><b>Docente:</b> Cristian G. Toro Sánchez<br><b>Herramienta:</b> Mermaid.live"]
+    end
+
+    %% CAPA 1: EXPERIENCIA
+    subgraph C1 ["CAPA 1: EXPERIENCIA Y APLICACIONES (FRONTEND)"]
+        direction LR
+        UI_SAP["SAP Fiori / SAPUI5<br>(Órdenes Técnicas y ERP)"]
+        UI_GUI["SAP GUI Desktop<br>(Administración Core)"]
+        UI_MS["Microsoft Power Apps<br>(Formularios Departamentales)"]
+        UI_SPO["SharePoint Online Intranet<br>(Gestión Documental)"]
+    end
+
+    %% CAPA 2: PROCESOS
+    subgraph C2 ["CAPA 2: PROCESOS Y AUTOMATIZACIÓN"]
+        direction LR
+        WF_SAP["SAP Business Workflow<br>(Liberación de Pedidos)"]
+        WF_PA["Power Automate Cloud<br>(Aprobaciones Teams/Outlook)"]
+        WF_LEG["Flujos Migrados Legacy<br>(Verificación Clientes)"]
+    end
+
+    %% CAPA 3: MIDDLEWARE E INTEGRACIÓN
+    subgraph C3 ["CAPA 3: INTEGRACIÓN Y MIDDLEWARE"]
+        direction LR
+        GW["SAP Gateway / OData API<br>/sap/opu/odata/sap/..."]
+        SCC["SAP Cloud Connector<br>(Túnel TLS Reverso)"]
+        RFC["Módulos RFC / BAPIs<br>(Conexión Interna SAP)"]
+        GRAPH["Microsoft Graph API<br>(Servicios M365)"]
+    end
+
+    %% CAPA 4: BACKEND SAP
+    subgraph C4 ["CAPA 4: SERVICIOS Y LÓGICA DE NEGOCIO (BACKEND SAP)"]
+        direction LR
+        DPC["Controladores DPC_EXT<br>(Data Provider Class)"]
+        ZLOGIC["Clases Z Personalizadas<br>(Reglas de Mantenimiento MELCOL)"]
+        CORE["SAP ABAP Runtime<br>(Finanzas, Compras e Inventarios)"]
+    end
+
+    %% CAPA 5: DATOS Y CONTENIDO
+    subgraph C5 ["CAPA 5: PERSISTENCIA, DATOS Y CONTENIDO"]
+        direction LR
+        DB_SAP[("Base de Datos SAP<br>Tablas Estándar y Tablas Z")]
+        DB_LISTS[("Listas SharePoint<br>Datos Power Apps")]
+        FS_LOCAL[("File Server Local<br>Planos y Reportes Técnicos")]
+        REPO_M365[("Bibliotecas M365<br>Manuales y Documentos")]
+    end
+
+    %% CAPA 6: INFRAESTRUCTURA
+    subgraph C6 ["CAPA 6: INFRAESTRUCTURA Y PLATAFORMA"]
+        direction LR
+        HW_ONP["Data Center On-Premise<br>Servidores Locales + UPS"]
+        CLOUD_AZ["Nube Microsoft Azure<br>Tenant Microsoft 365"]
+        CLOUD_BTP["SAP BTP Cloud Services<br>Plataforma de Integración"]
+    end
+
+    %% CAPA TRANSVERSAL DE SEGURIDAD
+    subgraph SEG ["SEGURIDAD, IDENTIDAD Y GOBIERNO (TRANSVERSAL)"]
+        direction LR
+        SEC_ENTRA["Microsoft Entra ID (MFA)<br>Gestión de Identidades Nube"]
+        SEC_SAP["Roles y Perfiles SAP PFCG<br>Autorizaciones Transaccionales"]
+        SEC_AISL["Aislamiento Preventivo de Datos<br>Cero Acceso Directo M365 -> SAP"]
+    end
+
+    %% RELACIONES ENTRE CAPAS
+    UI_SAP --> GW
+    UI_GUI --> CORE
+    UI_MS --> WF_PA
+    UI_SPO --> WF_LEG
+
+    WF_PA --> DB_LISTS
+    WF_SAP --> CORE
+
+    GW --> SCC
+    SCC --> DPC
+    DPC --> ZLOGIC
+    ZLOGIC --> CORE
+
+    CORE --> DB_SAP
+    ZLOGIC --> FS_LOCAL
+    WF_PA --> REPO_M365
+
+    C5 -. Despliegue Físico .-> C6
+    SEG -. Reglas y Auditoría .-> C1
+    SEG -. Control de Tráfico .-> C3
+    SEG -. Control de Permisos .-> C5
+
+    %% ESTILOS VISUALES
+    classDef capaStyle fill:#F7FAFC,stroke:#2B6CB0,stroke-width:2px,color:#1A202C;
+    classDef segStyle fill:#FFF5F5,stroke:#E53E3E,stroke-width:2px,color:#9B2C2C;
+    classDef memStyle fill:#EDF2F7,stroke:#4A5568,stroke-width:1px,color:#2D3748;
+
+    class C1,C2,C3,C4,C5,C6 capaStyle;
+    class SEG segStyle;
+    class Membrete memStyle;

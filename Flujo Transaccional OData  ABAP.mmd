@@ -1,0 +1,47 @@
+sequenceDiagram
+    autonumber
+    %% MEMBRETE Y CONTROL DE METADATOS
+    note over User,DB: ARQUITECTURA: Flujo Transaccional OData / ABAP | MELCOL | Diego Parra (C.C. 98708273) | v1.0
+
+    %% PARTICIPANTES DEL ECOSISTEMA
+    actor User as Técnico / Usuario (Campo)
+    participant UI as SAP Fiori / UI5 App
+    participant SCC as SAP Cloud Connector
+    participant GW as SAP Gateway (OData API)
+    participant ABAP as Backend ABAP (DPC_EXT / Clases Z)
+    participant DB as Base de Datos SAP / File Server
+
+    %% SECUENCIA DE INTERACCIÓN
+    User->>UI: 1. Diligencia orden técnica / solicitud de repuesto
+    activate UI
+    UI->>UI: 2. Validación preliminar de datos en frontend
+    
+    UI->>SCC: 3. Solicitud HTTPS POST /sap/opu/odata/sap/...
+    activate SCC
+    note over UI,SCC: Canal seguro mediante túnel reverso TLS (Sin puertos abiertos)
+    
+    SCC->>GW: 4. Enruta petición al endpoint OData local
+    activate GW
+    GW->>GW: 5. Autenticación y chequeo de autorizaciones (Roles PFCG)
+    
+    alt Credenciales y permisos válidos
+        GW->>ABAP: 6. Despacha llamada al método DPC_EXT (CREATE_ENTITY)
+        activate ABAP
+        ABAP->>ABAP: 7. Ejecuta lógica de negocio en Clases Z de MELCOL
+        ABAP->>DB: 8. COMMIT WORK en tablas transaccionales / guarda adjunto
+        activate DB
+        DB-->>ABAP: 9. Confirmación de guardado y número de orden
+        deactivate DB
+        ABAP-->>GW: 10. Objeto de negocio procesado con éxito
+        deactivate ABAP
+        GW-->>SCC: 11. Respuesta HTTP 201 Created (Payload JSON)
+        SCC-->>UI: 12. Retorno de datos por túnel seguro
+        UI-->>User: 13. Notificación de éxito: "Orden registrada correctamente"
+    else Error de autorización o validación de stock
+        GW-->>SCC: Retorno HTTP 400 Bad Request / 403 Forbidden
+        SCC-->>UI: Propagación de error controlado
+        UI-->>User: Alerta en pantalla: "Operación rechazada o stock insuficiente"
+    end
+    deactivate GW
+    deactivate SCC
+    deactivate UI
